@@ -3,6 +3,7 @@ from bs4 import BeautifulSoup, SoupStrainer
 from collections import defaultdict
 import string
 
+
 def collect_internal_links(page_name_list):
     collected_links = set()
     for page_name in page_name_list:
@@ -19,21 +20,24 @@ def collect_internal_links(page_name_list):
         collected_links.update(internal)
     return collected_links
 
+
 def get_word_frequency(page_name_list):
-    word_frequency_dict = defaultdict(int)
+    word_occurence_dict = defaultdict(int)
     for page_name in page_name_list:
         page_content = ''
         http = httplib2.Http()
         status, response = http.request(f'https://en.wikipedia.org/{page_name}')
 
-        # paragraps sometimes does not contain all the words content of a wiki page
-        # but did not find one which is not extemly complex way to get the content
+        # paragraps sometimes does not contain all the word content of a wiki page
+        # but did not find another way which is not extemly complex to get the content
         for parag in BeautifulSoup(response, 'html.parser').find_all('p'):
             page_content += parag.get_text()
         for word in page_content.split():
             if word.strip(string.punctuation).isalpha():
-                word_frequency_dict[word.lower().strip(string.punctuation)] +=1
+                word_occurence_dict[word.lower().strip(string.punctuation)] +=1
 
+    word_count = sum(word_occurence_dict.values())
+    word_frequency_dict = {k: (v, round(v/word_count*100, 2)) for k, v in word_occurence_dict.items()}
     return word_frequency_dict
 
 
@@ -46,7 +50,3 @@ def links_for_depth(article, depth):
         temp_links = temp_links - redundant
         final_links.update(temp_links)
     return final_links
-
-
-final_links = links_for_depth("wiki/Ilham_Ahmed", 1)
-dict = get_word_frequency(final_links)
