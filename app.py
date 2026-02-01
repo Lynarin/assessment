@@ -18,12 +18,15 @@ def handle_get():
 @app.route('/keywords', methods=['POST'])
 def handle_post():
     if request.method == 'POST':
-        article = request.form['article']
-        depth = request.form['depth']
-        ignore_list = request.form['ignore_list']
-        percentile = request.form['percentile']
+        if data := request.get_json():
+            article = str(data['article'])
+            depth = int(data['depth'])
+            ignore_list = data['ignore_list']
+            percentile = int(data['percentile'])
+            wiki_links = links_for_depth(article, depth)
+            word_frequency = get_word_frequency(wiki_links, ignore_list=ignore_list, percentile=percentile)
+            return jsonify(word_frequency)
 
-        return []
 
 if __name__ == '__main__':
     app.run()
